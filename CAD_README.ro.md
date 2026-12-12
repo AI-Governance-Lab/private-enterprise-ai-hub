@@ -335,7 +335,7 @@ docker logs cad-service --tail 50
 
 ### `cad-service` inaccesibil sau eroare de rezoluție din Open WebUI (`Temporary failure in name resolution`)
 - **Cauza:** Reîncărcarea firewall-ului gazdei (`firewall-cmd --reload`) a resetat regulile dinamice Podman (`netavark`), blocând interogările DNS pe `10.89.0.1:53`.
-- **Fix:** Rețeaua Podman a fost adăugată în zona `trusted` a firewall-ului, iar serviciul `netavark-firewalld-reload.service` a fost activat permanent. Vezi secțiunea dedicată de troubleshooting din [vscode.md](vscode.md).
+- **Fix:** Rețeaua Podman a fost adăugată în zona `trusted` a firewall-ului, iar serviciul `netavark-firewalld-reload.service` a fost activat permanent. Vezi secțiunea dedicată de troubleshooting din [docs/troubleshooting.md](docs/troubleshooting.md#networking).
 
 ---
 

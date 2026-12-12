@@ -355,7 +355,7 @@ docker logs cad-service --tail 50
 - **Cause:** Open WebUI by default routes any upload through Tika for RAG. ASCII DXF can generate raw coordinate chunks.
 - **Fix:** during upload, click on the CAD file → enable **"Bypass Embedding and Retrieval"**. The CAD tool works regardless — it does not depend on RAG.### `cad-service` unreachable or resolution error from Open WebUI (`Temporary failure in name resolution`)
 - **Cause:** Reloading the host firewall (`firewall-cmd --reload`) reset Podman's dynamic rules (`netavark`), blocking DNS queries on `10.89.0.1:53`.
-- **Fix:** The Podman network was added to the firewall's `trusted` zone, and the `netavark-firewalld-reload.service` service was permanently enabled. See the dedicated troubleshooting section in [vscode.md](vscode.md).
+- **Fix:** The Podman network was added to the firewall's `trusted` zone, and the `netavark-firewalld-reload.service` service was permanently enabled. See the dedicated troubleshooting section in [docs/troubleshooting.md](docs/troubleshooting.md#networking).
 
 ---
 
