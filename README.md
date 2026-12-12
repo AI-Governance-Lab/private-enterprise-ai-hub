@@ -189,7 +189,8 @@ These gateways also serve the other projects in the portfolio:
 
 ## Author
 
-**Marian Ropota**, AI/ML and Cloud Platform Architect
-[LinkedIn](https://www.linkedin.com/in/marian-rop) · [Credly certifications](https://www.credly.com/users/marian-ropota/badges/credly) · [AI Governance Lab](https://github.com/AI-Governance-Lab)
+**Marian Ropota**, Author · [LinkedIn](https://www.linkedin.com/in/marian-rop) · [Credly](https://www.credly.com/users/marian-ropota/badges/credly) · Part of [AI Governance Lab](https://github.com/AI-Governance-Lab), a personal engineering portfolio.
 
 Licensed under [Apache 2.0](LICENSE).
+
+*Personal open-source projects. Views and code are my own and don't represent any employer.*

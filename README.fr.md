@@ -191,7 +191,8 @@ Ces passerelles servent aussi les autres projets du portfolio :
 
 ## Auteur
 
-**Marian Ropota**, architecte IA/ML et plateformes cloud
-[LinkedIn](https://www.linkedin.com/in/marian-rop) · [Certifications Credly](https://www.credly.com/users/marian-ropota/badges/credly) · [AI Governance Lab](https://github.com/AI-Governance-Lab)
+**Marian Ropota**, auteur · [LinkedIn](https://www.linkedin.com/in/marian-rop) · [Credly](https://www.credly.com/users/marian-ropota/badges/credly) · Fait partie d'[AI Governance Lab](https://github.com/AI-Governance-Lab), un portfolio d'ingénierie personnel.
 
 Sous licence [Apache 2.0](LICENSE).
+
+*Projets open source personnels. Les opinions et le code n'engagent que moi et ne représentent aucun employeur.*

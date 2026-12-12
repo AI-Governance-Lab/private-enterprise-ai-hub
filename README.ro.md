@@ -191,7 +191,8 @@ Aceste gateway-uri deservesc și celelalte proiecte din portofoliu:
 
 ## Autor
 
-**Marian Ropota**, arhitect AI/ML și platforme cloud
-[LinkedIn](https://www.linkedin.com/in/marian-rop) · [Certificări Credly](https://www.credly.com/users/marian-ropota/badges/credly) · [AI Governance Lab](https://github.com/AI-Governance-Lab)
+**Marian Ropota**, autor · [LinkedIn](https://www.linkedin.com/in/marian-rop) · [Credly](https://www.credly.com/users/marian-ropota/badges/credly) · Parte din [AI Governance Lab](https://github.com/AI-Governance-Lab), un portofoliu personal de inginerie.
 
 Licențiat sub [Apache 2.0](LICENSE).
+
+*Proiecte open source personale. Opiniile și codul îmi aparțin și nu reprezintă niciun angajator.*
