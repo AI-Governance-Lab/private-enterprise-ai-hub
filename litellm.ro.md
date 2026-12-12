@@ -60,6 +60,8 @@ LiteLLM funcționează ca un **gateway și proxy LLM multi-provider** de înalt�
 | **Gemini 3.1 Pro Preview** | `Gemini 3.1 Pro Preview` | Google Vertex AI | **Deep reasoning, arhitectură complexă, web search** | 1,048,576 tokens |
 | **Gemini 3.8 Flash** | `Gemini 3.8 Flash` | Google Vertex AI | **Răspunsuri instantanee (1-3s), chat de zi cu zi, web search** | 1,048,576 tokens |
 | **Argon (Gemini 4 Argon)** | `gemini-4-argon` | Google Vertex AI | **Model Gemini 4 Argon** | Nespecificat |
+| **Carbon (Gemini 4 Carbon)** | `gemini-4-carbon` | Google Vertex AI | **Multimodal (text + imagine intrare), înțelegere și descriere imagini** | Nespecificat |
+| **Hydrogen (Gemini 4 Hydrogen)** | `gemini-4-hydrogen` | Google Vertex AI | **Multimodal (text + imagine intrare), înțelegere și descriere imagini** | Nespecificat |
 | **Ministral 14B** | `Ministral 14B`<br>`Mistral 14B`<br>`ministral-14b-latest`<br>`ministral-14b` | Mistral AI | **Cunoștințe generale, sarcini multilingve, instrucțiuni** | 262,144 tokens |
 | **text-embedding-004** | `text-embedding-004` | Google Vertex AI | **Document RAG, căutare semantică în PDF-uri** (768 dimensiuni) | 2,048 tokens |
 | **codestral-embed** | `codestral-embed` | Mistral AI | **Code RAG, căutare semantică în depozite de cod** (1536 dim) | 8,192 tokens |

@@ -156,7 +156,7 @@ sequenceDiagram
 
 | Component | Image / Package | Tag / Version | Default Port (`.env`) | Purpose |
 |-----------|-----------------|---------------|-----------------------|---------|
-| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.12.3` | `8080` (`OPEN_WEBUI_PORT`) | Enterprise Chat UI, RBAC & RAG Workspace |
+| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.13.0` | `8080` (`OPEN_WEBUI_PORT`) | Enterprise Chat UI, RBAC & RAG Workspace |
 | **LiteLLM (Main Hub)** | `ghcr.io/berriai/litellm` | `main-latest` | `4000` (`LITELLM_PORT`) | Open WebUI Proxy, Search Grounding & RAG Embeddings |
 | **LiteLLM Agents Gateway** | `ghcr.io/berriai/litellm` | `main-latest` | `4001` (`LITELLM_AGENTS_PORT`) | Dedicated Coding Agents Gateway (`Cline`, `Roo Code`, `Aider`) |
 | **Apache Tika** | `docker.io/apache/tika` | `latest` | `127.0.0.1:9998` (`TIKA_PORT`) | Internal OCR & Scanned PDF Text Extraction |
@@ -206,7 +206,7 @@ All container image tags are declared as variables at the top of [run.sh](run.sh
 `run.sh` (lines 65–67):
 
 ```bash
-OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.12.3"
+OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.13.0"
 LITELLM_IMAGE="ghcr.io/berriai/litellm:main-latest"
 TIKA_IMAGE="docker.io/apache/tika:latest"
 ```
@@ -217,8 +217,9 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Date | From → To | Notes |
 |------|-----------|-------|
-| 2026-09-06 | `main` (0.11.0) → `v0.11.3` | Pinned to stable. Fixes DB migration bug from 0.11.0–0.11.2. |
+| 2026-11-03 | `v0.12.3` → `v0.13.0` | **Tabbed workspace**, Open Terminal Desktop, Browser tab for web testing, Computer use workflows |
 | 2026-10-18 | `v0.11.3` → `v0.12.3` | Major feature release: E2E encrypted chats, realtime voice, lighter Redis streaming |
+| 2026-09-06 | `main` (0.11.0) → `v0.11.3` | Pinned to stable. Fixes DB migration bug from 0.11.0–0.11.2. |
 
 ### How to upgrade Open WebUI
 
@@ -232,7 +233,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Tag | Meaning | Recommended Use |
 |-----|---------|-----------------|
-| `vX.Y.Z` | Pinned stable release (e.g. `v0.12.3`) | ✅ Production / Enterprise use. Reproducible. |
+| `vX.Y.Z` | Pinned stable release (e.g. `v0.13.0`) | ✅ Production / Enterprise use. Reproducible. |
 | `latest` | Always the latest stable release | Auto-track stable; less predictable. |
 | `main` | Bleeding edge dev branch | Not recommended; may include broken commits. |
 
@@ -397,7 +398,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │     └─ Network: private-ai-net                          │
 │                                                          │
 │  4. Start Open WebUI Container                          │
-│     ├─ Image: ghcr.io/open-webui/open-webui:v0.11.3     │
+│     ├─ Image: ghcr.io/open-webui/open-webui:v0.13.0     │
 │     ├─ Mount: /mnt/raid1/.../open-webui-data (RW)       │
 │     ├─ Port: 8080 (exposed to browser)                  │
 │     ├─ Env: OPENAI_API_BASE=http://litellm:4000         │
@@ -485,7 +486,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │  │   open-webui Container   │  │   litellm Container      │ │
 │  ├──────────────────────────┤  ├──────────────────────────┤ │
 │  │ Image: open-webui/       │  │ Image: berriai/          │ │
-│  │        open-webui:v0.11.3│  │        litellm:main-lat. │ │
+│  │        open-webui:v0.13.0│  │        litellm:main-lat. │ │
 │  │                          │  │                          │ │
 │  │ Ports:                   │  │ Ports:                   │ │
 │  │  8080:8080 (browser)     │  │  4000:4000 (internal)    │ │
@@ -1513,12 +1514,12 @@ This repository delivers **both custom application/microservice code and automat
 | **`cad-service/app.py` & `Dockerfile`** | Custom Python / FastAPI Microservice | Containerized service (`libredwg`, `ezdxf`, `shapely`, `openpyxl`) exposing `/introspect`, `/extract`, `/export-excel`, and `/reconcile` for `.dwg`/`.dxf` ⇄ `.xlsx` workflows |
 | **`openwebui-tools/cad_tool.py`** | Custom Open WebUI Tool (Python) | Bridges LLM function calling in Open WebUI with `http://cad-service:8090` over internal DNS and generates clickable `.xlsx` downloads |
 | **`translate_docs.py`** | Python Automation CLI | Automated Markdown documentation translator (`EN` / `RO` / `FR`) powered by LiteLLM while preserving code blocks and syntax |
-| **`Open WebUI` / `LiteLLM` / `Tika`** | Container Images | Pinned `ghcr.io/open-webui/open-webui:v0.12.3`, `ghcr.io/berriai/litellm:main-latest`, and `apache/tika:latest` |
+| **`Open WebUI` / `LiteLLM` / `Tika`** | Container Images | Pinned `ghcr.io/open-webui/open-webui:v0.13.0`, `ghcr.io/berriai/litellm:main-latest`, and `apache/tika:latest` |
 
 ### What Each Container Does
 
 ```
-┌─ open-webui (ghcr.io/open-webui/open-webui:v0.11.3)
+┌─ open-webui (ghcr.io/open-webui/open-webui:v0.13.0)
 │  • React/TypeScript frontend
 │  • FastAPI backend
 │  • SQLite database (chat history)

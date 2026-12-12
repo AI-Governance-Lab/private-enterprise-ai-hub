@@ -33,7 +33,7 @@ Un asistent AI complet, self-hosted, care utilizează **Open WebUI**, **LiteLLM*
 
 | Component | Image / Package | Tag / Version | Notes |
 |-----------|-----------------|---------------|-------|
-| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.12.3` | Versiune stabilă fixată (Port 8080) |
+| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.13.0` | Versiune stabilă fixată (Port 8080) |
 | **LiteLLM** | `ghcr.io/berriai/litellm` | `main-latest` | Tag de tip rolling (actualizare automată la pull, Port 4000) |
 | **Apache Tika** | `docker.io/apache/tika` | `latest` | Tag de tip rolling (actualizare automată la pull, Port 9998) |
 | **code-server (VS Code)** | Native RPM (`coder/code-server`) | `v4.137.0+` | Web IDE + Cline AI (Port 9080) |
@@ -79,7 +79,7 @@ Toate tagurile imaginilor de containere sunt declarate ca variabile la începutu
 
 
 ```bash
-OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.11.3"
+OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.13.0"
 LITELLM_IMAGE="ghcr.io/berriai/litellm:main-latest"
 TIKA_IMAGE="docker.io/apache/tika:latest"
 ```
@@ -91,6 +91,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Dată | De la → La | Note |
 |------|-----------|-------|
+| 2026-11-03 | `v0.12.3` → `v0.13.0` | **Spațiu de lucru cu file**, Terminal Desktop deschis, File navigator pentru testare web, Fluxuri de lucru de utilizare a calculatorului |
 | 2026-09-06 | `main` (0.11.0) → `v0.11.3` | Fixat la versiunea stabilă. Rezolvă un bug de migrare a bazei de date din 0.11.0–0.11.2. |
 
 ### Cum se face upgrade la o versiune mai nouă de Open WebUI
@@ -101,7 +102,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 4. Editați `run.sh` și schimbați tagul pe linia `OPEN_WEBUI_IMAGE`:
    
 ```bash
-   OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.11.4"
+   OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.13.0"
    ```
 
 5. Reimplementați: `./run.sh`
@@ -111,7 +112,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Tag | Semnificație | Utilizare recomandată |
 |-----|--------------|-----------------------|
-| `vX.Y.Z` | Versiune stabilă fixată (ex. `v0.11.3`) | ✅ Utilizare în producție / enterprise. Reproductibil. |
+| `vX.Y.Z` | Versiune stabilă fixată (ex. `v0.13.0`) | ✅ Utilizare în producție / enterprise. Reproductibil. |
 | `latest` | Întotdeauna cea mai recentă versiune stabilă | Urmărire automată a versiunii stabile; mai puțin predictibil. |
 | `main` | Ramură de dezvoltare de ultimă oră (bleeding edge) | Nu este recomandat; poate include commit-uri defecte. |
 
@@ -291,7 +292,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │     └─ Network: private-ai-net                          │
 │                                                          │
 │  4. Start Open WebUI Container                          │
-│     ├─ Image: ghcr.io/open-webui/open-webui:v0.11.3     │
+│     ├─ Image: ghcr.io/open-webui/open-webui:v0.13.0     │
 │     ├─ Mount: /mnt/raid1/.../open-webui-data (RW)       │
 │     ├─ Port: 8080 (exposed to browser)                  │
 │     ├─ Env: OPENAI_API_BASE=http://litellm:4000         │
@@ -383,7 +384,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │  │   open-webui Container   │  │   litellm Container      │ │
 │  ├──────────────────────────┤  ├──────────────────────────┤ │
 │  │ Image: open-webui/       │  │ Image: berriai/          │ │
-│  │        open-webui:v0.11.3│  │        litellm:main-lat. │ │
+│  │        open-webui:v0.13.0│  │        litellm:main-lat. │ │
 │  │                          │  │                          │ │
 │  │ Ports:                   │  │ Ports:                   │ │
 │  │  8080:8080 (browser)     │  │  4000:4000 (internal)    │ │
@@ -1461,7 +1462,7 @@ Acest proiect **nu include cod sursă** — este o **implementare bazată exclus
 | **run.sh** | Orchestrare containere | Repo-ul dumneavoastră (bash simplu) |
 | **litellm_config.yaml** | Configurare LiteLLM | Repo-ul dumneavoastră (YAML) |
 | **${GCP_CREDENTIALS_FILE:-credentials.json}** | Autentificare GCP | Proiectul dumneavoastră GCP (JSON) |
-| **Open WebUI container** | Imagine pre-construită: `ghcr.io/open-webui/open-webui:v0.11.3` (fixată; editați `run.sh` pentru modificare) | Docker Hub / GHCR |
+| **Open WebUI container** | Imagine pre-construită: `ghcr.io/open-webui/open-webui:v0.13.0` (fixată; editați `run.sh` pentru modificare) | Docker Hub / GHCR |
 | **LiteLLM container** | Imagine pre-construită: `ghcr.io/berriai/litellm:main-latest` (rolling) | Docker Hub / GHCR |
 
 **Dumneavoastră furnizați configurația. Imaginile Docker aduc codul precompilat.**
@@ -1470,7 +1471,7 @@ Acest proiect **nu include cod sursă** — este o **implementare bazată exclus
 
 
 ```
-┌─ open-webui (ghcr.io/open-webui/open-webui:v0.11.3)
+┌─ open-webui (ghcr.io/open-webui/open-webui:v0.13.0)
 │  • React/TypeScript frontend
 │  • FastAPI backend
 │  • SQLite database (chat history)

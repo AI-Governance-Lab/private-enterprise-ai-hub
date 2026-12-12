@@ -92,6 +92,8 @@ docker run -d \
     -e MISTRAL_API_KEY="${MISTRAL_API_KEY:-}" \
     -e OPENROUTER_API_KEY="${OPENROUTER_API_KEY:-}" \
     -e NVIDIA_API_KEY="${NVIDIA_API_KEY:-}" \
+    -e AWS_REGION_NAME="${AWS_REGION_NAME:-eu-north-1}" \
+    -e AWS_BEARER_TOKEN_BEDROCK="${AWS_BEARER_TOKEN_BEDROCK:-}" \
     "$LITELLM_IMAGE" \
     --config /app/config.yaml ${LITELLM_EXTRA_ARGS:-}
 

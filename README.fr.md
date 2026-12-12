@@ -33,7 +33,7 @@ Un assistant IA complet et auto-hébergé utilisant **Open WebUI**, **LiteLLM** 
 
 | Composant | Image / Paquet | Tag / Version | Notes |
 |-----------|-----------------|---------------|-------|
-| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.12.3` | Version stable épinglée (Port 8080) |
+| **Open WebUI** | `ghcr.io/open-webui/open-webui` | `v0.13.0` | Version stable épinglée (Port 8080) |
 | **LiteLLM** | `ghcr.io/berriai/litellm` | `main-latest` | Tag glissant (mise à jour automatique lors du pull, Port 4000) |
 | **Apache Tika** | `docker.io/apache/tika` | `latest` | Tag glissant (mise à jour automatique lors du pull, Port 9998) |
 | **code-server (VS Code)** | RPM natif (`coder/code-server`) | `v4.137.0+` | IDE web + Cline AI (Port 9080) |
@@ -80,7 +80,7 @@ Tous les tags des images de conteneur sont déclarés en tant que variables au d
 `run.sh` (lines 13–15):
 
 ```bash
-OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.11.3"
+OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.13.0"
 LITELLM_IMAGE="ghcr.io/berriai/litellm:main-latest"
 TIKA_IMAGE="docker.io/apache/tika:latest"
 ```
@@ -91,6 +91,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Date | De → Vers | Notes |
 |------|-----------|-------|
+| 2026-11-03 | `v0.12.3` → `v0.13.0` | **Espace de travail par onglets**, Terminal Desktop ouvert, Onglet navigateur pour tests web, Workflows d'utilisation d'ordinateur |
 | 2026-09-06 | `main` (0.11.0) → `v0.11.3` | Épinglé sur stable. Corrige un bug de migration de base de données de 0.11.0–0.11.2. |
 
 ### Comment mettre à niveau Open WebUI vers une version plus récente
@@ -100,7 +101,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 3. **Sauvegardez le volume de données** (voir [Sauvegarde & Restauration](#-backup--restore) ci-dessous).
 4. Modifiez `run.sh` et changez le tag sur la ligne `OPEN_WEBUI_IMAGE` :
    ```bash
-   OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.11.4"
+   OPEN_WEBUI_IMAGE="ghcr.io/open-webui/open-webui:v0.13.0"
    ```
 5. Redéployer : `./run.sh`
 6. Vérifier (voir [Vérification post-déploiement](#post-deploy-verification)).
@@ -109,7 +110,7 @@ TIKA_IMAGE="docker.io/apache/tika:latest"
 
 | Tag | Signification | Utilisation recommandée |
 |-----|---------------|-------------------------|
-| `vX.Y.Z` | Version stable épinglée (ex. `v0.11.3`) | ✅ Utilisation en production / entreprise. Reproductible. |
+| `vX.Y.Z` | Version stable épinglée (ex. `v0.13.0`) | ✅ Utilisation en production / entreprise. Reproductible. |
 | `latest` | Toujours la dernière version stable | Suivi automatique de la version stable ; moins prévisible. |
 | `main` | Branche de développement de pointe | Non recommandé ; peut inclure des commits défectueux. |
 
@@ -274,7 +275,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │     └─ Network: private-ai-net                          │
 │                                                          │
 │  4. Start Open WebUI Container                          │
-│     ├─ Image: ghcr.io/open-webui/open-webui:v0.11.3     │
+│     ├─ Image: ghcr.io/open-webui/open-webui:v0.13.0     │
 │     ├─ Mount: /mnt/raid1/.../open-webui-data (RW)       │
 │     ├─ Port: 8080 (exposed to browser)                  │
 │     ├─ Env: OPENAI_API_BASE=http://litellm:4000         │
@@ -362,7 +363,7 @@ ls -1t /mnt/raid1/podman-volumes/backups/open-webui-data-*.tar.gz | tail -n +6 |
 │  │   open-webui Container   │  │   litellm Container      │ │
 │  ├──────────────────────────┤  ├──────────────────────────┤ │
 │  │ Image: open-webui/       │  │ Image: berriai/          │ │
-│  │        open-webui:v0.11.3│  │        litellm:main-lat. │ │
+│  │        open-webui:v0.13.0│  │        litellm:main-lat. │ │
 │  │                          │  │                          │ │
 │  │ Ports:                   │  │ Ports:                   │ │
 │  │  8080:8080 (browser)     │  │  4000:4000 (internal)    │ │
@@ -1363,7 +1364,7 @@ Ce projet **n'inclut pas de code source** — il s'agit d'un **déploiement bas�
 | **run.sh** | Orchestration de conteneurs | Votre dépôt (bash simple) |
 | **litellm_config.yaml** | Configuration de LiteLLM | Votre dépôt (YAML) |
 | **${GCP_CREDENTIALS_FILE:-credentials.json}** | Authentification GCP | Votre projet GCP (JSON) |
-| **Conteneur Open WebUI** | Image préconstruite : `ghcr.io/open-webui/open-webui:v0.11.3` (figée ; modifier `run.sh` pour changer) | Docker Hub / GHCR |
+| **Conteneur Open WebUI** | Image préconstruite : `ghcr.io/open-webui/open-webui:v0.13.0` (figée ; modifier `run.sh` pour changer) | Docker Hub / GHCR |
 | **Conteneur LiteLLM** | Image préconstruite : `ghcr.io/berriai/litellm:main-latest` (continue) | Docker Hub / GHCR |
 
 **Vous fournissez la configuration. Les images Docker apportent du code précompilé.**
@@ -1371,7 +1372,7 @@ Ce projet **n'inclut pas de code source** — il s'agit d'un **déploiement bas�
 ### Ce que fait chaque conteneur
 
 ```
-┌─ open-webui (ghcr.io/open-webui/open-webui:v0.11.3)
+┌─ open-webui (ghcr.io/open-webui/open-webui:v0.13.0)
 │  • React/TypeScript frontend
 │  • FastAPI backend
 │  • SQLite database (chat history)

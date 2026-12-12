@@ -59,6 +59,9 @@ LiteLLM acts as a high-performance **multi-provider LLM gateway and proxy**:
 | **Gemini 3.1 Pro Preview** | `Gemini 3.1 Pro Preview` | Google Vertex AI | **Deep reasoning, complex architecture, web search** | 1,048,576 tokens |
 | **Gemini 3.8 Flash** | `Gemini 3.8 Flash` | Google Vertex AI | **Instant responses (1-3s), everyday chat, web search** | 1,048,576 tokens |
 | **Argon (Gemini 4 Argon)** | `gemini-4-argon` | Google Vertex AI | **Gemini 4 Argon** | Not specified |
+| **Carbon (Gemini 4 Carbon)** | `gemini-4-carbon` | Google Vertex AI | **Multimodal (text + image input), image understanding & description** | Not specified |
+| **Hydrogen (Gemini 4 Hydrogen)** | `gemini-4-hydrogen` | Google Vertex AI | **Multimodal (text + image input), image understanding & description** | Not specified |
+| **Gemini Omni 1.2 Flash** | `gemini-omni-1.2-flash` | Google Vertex AI (Interactions API) | **AI Video & Music Studio (`video/mp4` creation from text, pictures, short videos + music)** | Multimodal (Text, Image, Video, Audio) |
 | **GLM 5.2 (GLM-5.2)** | `glm-5.2`<br>`glm-5.2-maas`<br>`GLM 5.2` | Google Vertex AI (Zhipu MaaS) | **1M context, advanced coding with flexible thinking effort, long-horizon agentic tasks** | 1,000,000 tokens |
 | **Ministral 14B** | `Ministral 14B`<br>`Mistral 14B`<br>`ministral-14b-latest`<br>`ministral-14b` | Mistral AI | **General knowledge, multilingual tasks, instructions** | 262,144 tokens |
 | **text-embedding-004** | `text-embedding-004` | Google Vertex AI | **Document RAG, PDF semantic search** (768 dimensions) | 2,048 tokens |
@@ -228,6 +231,12 @@ model_list:
       vertex_location: "global"
       tools:
         - googleSearch: {}
+
+  - model_name: gemini-omni-1.2-flash
+    litellm_params:
+      model: gemini_interactions/gemini-omni-1.2-flash
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
 
   - model_name: text-embedding-004
     litellm_params:

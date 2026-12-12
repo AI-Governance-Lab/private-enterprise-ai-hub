@@ -24,6 +24,55 @@ model_list:
       vertex_project: "os.environ/GCP_PROJECT_ID"
       vertex_location: "global"
 
+  # Gemini 4 Carbon - Multimodal (text + image input) via Vertex AI
+  - model_name: gemini-4-carbon
+    litellm_params:
+      model: vertex_ai/gemini-4-carbon
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini 4 Neon - Multimodal (text + image input) via Vertex AI
+  - model_name: gemini-4-neon
+    litellm_params:
+      model: vertex_ai/gemini-4-neon
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini 4 Hydrogen - Multimodal (text + image input) via Vertex AI
+  - model_name: gemini-4-hydrogen
+    litellm_params:
+      model: vertex_ai/gemini-4-hydrogen
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini Nano Banana 2.1 (Text + Image + Thinking) via custom LiteLLM image handler
+  - model_name: gemini-nano-banana-2.1
+    litellm_params:
+      model: gemini_image/gemini-nano-banana-2.1
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini 2.5 Flash Image (Text + Image) via custom LiteLLM image handler
+  - model_name: gemini-2.5-flash-image
+    litellm_params:
+      model: gemini_image/gemini-2.5-flash-image
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini Omni 1.2 Flash - Multimodal Video & Music Studio (Interactions API, Open WebUI)
+  - model_name: gemini-omni-1.2-flash
+    litellm_params:
+      model: gemini_interactions/gemini-omni-1.2-flash
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
+  # Gemini Omni 1.1 Flash - Fallback for Video Studio
+  - model_name: gemini-omni-1.1-flash
+    litellm_params:
+      model: gemini_interactions/gemini-omni-1.1-flash
+      vertex_project: "os.environ/GCP_PROJECT_ID"
+      vertex_location: "global"
+
   # Zhipu AI GLM-5.2 (Vertex AI MaaS - 1M context, advanced coding & reasoning)
   - model_name: glm-5.2
     litellm_params:
@@ -47,6 +96,73 @@ model_list:
       model: vertex_ai/text-embedding-004
       vertex_project: "os.environ/GCP_PROJECT_ID"
       vertex_location: "global"
+
+  # ---------------------------------------------------------------------------
+  # Amazon Bedrock Models (AWS eu-north-1 / Stockholm)
+  # ---------------------------------------------------------------------------
+
+  # Amazon Nova Pro - Multimodal reasoning, code, math, complex analysis
+  - model_name: nova-pro
+    litellm_params:
+      model: bedrock/eu.amazon.nova-pro-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Amazon Nova Lite - Fast multimodal text, image & video processing
+  - model_name: nova-lite
+    litellm_params:
+      model: bedrock/eu.amazon.nova-lite-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Amazon Nova Micro - Low-latency text-only model for chat, RAG, summarization
+  - model_name: nova-micro
+    litellm_params:
+      model: bedrock/eu.amazon.nova-micro-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Amazon Nova 2 Lite - Next-gen multimodal (text, image, video)
+  - model_name: nova-2-lite
+    litellm_params:
+      model: bedrock/eu.amazon.nova-2-lite-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Amazon Nova 2.5 Sonic / Nova 2 Sonic - Real-time speech-to-speech & adaptive generation
+  - model_name: nova-2.5-sonic
+    litellm_params:
+      model: bedrock/amazon.nova-2-sonic-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  - model_name: nova-2-sonic
+    litellm_params:
+      model: bedrock/amazon.nova-2-sonic-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Amazon Titan Text Embeddings V2 (1024, 512, 256 dimensions)
+  - model_name: titan-embed-text-v2
+    litellm_params:
+      model: bedrock/amazon.titan-embed-text-v2:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+
+  # Qwen3-Coder-480B-A35B-Instruct (AWS Bedrock - Flagship MoE Coding Model, 131k context)
+  - model_name: qwen3-coder-480b
+    litellm_params:
+      model: bedrock/qwen.qwen3-coder-480b-a35b-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+      max_tokens: 8192
+
+  - model_name: qwen.qwen3-coder-480b-a35b-v1:0
+    litellm_params:
+      model: bedrock/qwen.qwen3-coder-480b-a35b-v1:0
+      api_key: "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+      aws_region_name: "os.environ/AWS_REGION_NAME"
+      max_tokens: 8192
 
   # ---------------------------------------------------------------------------
   # Mistral AI Models
@@ -201,6 +317,9 @@ model_list:
 litellm_settings:
   drop_params: true
   set_verbose: false
+  custom_provider_map:
+    - {"provider": "gemini_interactions", "custom_handler": "litellm_omni_handler.gemini_interactions_handler"}
+    - {"provider": "gemini_image", "custom_handler": "litellm_image_handler.gemini_image_handler"}
 
 router_settings:
   num_retries: 2
@@ -208,7 +327,40 @@ router_settings:
   timeout: 180
   model_group_alias:
     "glm-5.2-maas": "glm-5.2"
+    "amazon.nova-pro-v1:0": "nova-pro"
+    "amazon.nova-lite-v1:0": "nova-lite"
+    "amazon.nova-micro-v1:0": "nova-micro"
+    "amazon.nova-2-lite-v1:0": "nova-2-lite"
+    "amazon.nova-2-sonic-v1:0": "nova-2-sonic"
+    "qwen3-coder": "qwen3-coder-480b"
+    "qwen3-coder-480b-instruct": "qwen3-coder-480b"
+    "qwen3-coder-480b-a35b-instruct": "qwen3-coder-480b"
+    "Qwen3-Coder-480B-A35B-Instruct": "qwen3-coder-480b"
+    "Qwen/Qwen3-Coder-480B-A35B-Instruct": "qwen3-coder-480b"
   fallbacks:
+    # Amazon Bedrock Qwen fallbacks
+    - {"qwen3-coder-480b": ["codestral-2508", "gemini-3.8-flash"]}
+    # Gemini and Vertex AI fallbacks
+    - {"gemini-omni-1.2-flash": ["gemini-omni-1.1-flash"]}
+    - {"gemini-4-argon": ["gemini-3.8-flash", "glm-5.2"]}
+    - {"gemini-4-carbon": ["gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"]}
+    - {"gemini-4-neon": ["gemini-4-carbon", "gemini-3.8-flash"]}
+    - {"gemini-4-hydrogen": ["gemini-4-carbon", "gemini-3.8-flash"]}
+    - {"gemini-3.1-pro-preview": ["gemini-3.8-flash", "glm-5.2"]}
+    # Gemini Image Studio: nano-banana (thinking + image) falls back to flash-image
+    - {"gemini-nano-banana-2.1": ["gemini-2.5-flash-image"]}
+
+    # Amazon Bedrock fallbacks
+    - {"nova-pro": ["nova-lite", "gemini-3.8-flash"]}
+    - {"nova-lite": ["nova-micro", "gemini-3.8-flash"]}
+    - {"nova-2-lite": ["nova-lite", "gemini-3.8-flash"]}
+
+    # Mistral AI models fallback to local Gemini Flash then to OpenRouter Free
+    - {"ministral-14b-latest": ["gemini-3.8-flash", "openrouter/free"]}
+    - {"ministral-14b": ["gemini-3.8-flash", "openrouter/free"]}
+    - {"codestral-2508": ["cohere/north-mini-code:free", "openai/gpt-oss-20b"]}
+
+    # OpenRouter Free model fallbacks
     - {"cohere/north-mini-code:free": ["nex-agi/nex-n2.5-pro:free", "openrouter/free"]}
     - {"nex-agi/nex-n2.5-pro:free": ["cohere/north-mini-code:free", "openrouter/free"]}
     - {"inclusionai/ling-3.0-flash-vl:free": ["openrouter/free"]}

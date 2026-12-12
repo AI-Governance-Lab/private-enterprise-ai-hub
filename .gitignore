@@ -9,6 +9,10 @@ credentials.json
 .env.*
 !.env.example
 
+# Local scratch with live keys
+smart_routing/
+*.backup-*
+
 # Local data / DB / Vector stores / Backups
 data/
 open-webui-data/
