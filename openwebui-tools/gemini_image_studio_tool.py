@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import sqlite3
 from typing import Any, Optional
 
 import httpx
@@ -24,7 +22,6 @@ LITELLM_BASE_URL = os.getenv("OPENAI_API_BASE_URL", "http://litellm:4000/v1").rs
 LITELLM_API_KEY = os.getenv("OPENAI_API_KEY", os.getenv("LITELLM_MASTER_KEY", "dummy"))
 IMAGE_MODEL_NANO_BANANA = os.getenv("GEMINI_IMAGE_NANO_BANANA_MODEL", "gemini-nano-banana-2.1")
 IMAGE_MODEL_FLASH = os.getenv("GEMINI_IMAGE_FLASH_MODEL", "gemini-2.5-flash-image")
-WEBUI_DB = os.getenv("OPENWEBUI_DB", "/app/backend/data/webui.db")
 HTTP_TIMEOUT = float(os.getenv("GEMINI_IMAGE_HTTP_TIMEOUT_S", "240"))
 
 
@@ -32,22 +29,6 @@ def _get_user_id(__user__: Optional[dict]) -> str:
     if not __user__:
         return "system"
     return str(__user__.get("id") or __user__.get("user_id") or "system")
-
-
-def _claim_files_for_user(file_ids: list[str], user_id: str) -> None:
-    """Ensure generated Open WebUI file records belong to the requesting user."""
-    if not file_ids or not user_id or user_id == "system" or not os.path.exists(WEBUI_DB):
-        return
-    try:
-        conn = sqlite3.connect(WEBUI_DB, timeout=5.0)
-        try:
-            for fid in set(file_ids):
-                conn.execute("UPDATE file SET user_id = ? WHERE id = ?", (user_id, fid))
-            conn.commit()
-        finally:
-            conn.close()
-    except Exception:
-        pass
 
 
 class Tools:
@@ -105,6 +86,8 @@ class Tools:
                     headers={
                         "Authorization": f"Bearer {LITELLM_API_KEY}",
                         "Content-Type": "application/json",
+                        # The LiteLLM handler records generated files under this owner.
+                        "X-OpenWebUI-User-Id": user_id,
                     },
                     json=req_payload,
                 )
@@ -133,9 +116,6 @@ class Tools:
             ((resp_data.get("choices") or [{}])[0].get("message") or {}).get("content")
             or ""
         )
-        new_fids = re.findall(r"/api/v1/files/([0-9a-fA-F\-]{36})", assistant_content)
-        _claim_files_for_user(new_fids, user_id)
-
         if __event_emitter__:
             await __event_emitter__(
                 {

@@ -1208,7 +1208,7 @@ Les deux modèles sont configurés avec le même prompt système :
 1. **Premier utilisateur = Administrateur :**
    ```bash
    Open WebUI → Create account → Auto-becomes admin
-   Example: marian.ropota@gmail.com
+   Example: admin@example.com
    ```
 
 2. **Ajouter des utilisateurs supplémentaires :**
@@ -1489,13 +1489,13 @@ GOOGLE_APPLICATION_CREDENTIALS=/app/${GCP_CREDENTIALS_FILE:-credentials.json}
 │               User Role Permissions                     │
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
-│  Admin User (marian.ropota@gmail.com)                  │
+│  Admin User (admin@example.com)                        │
 │  ├─ Full system access                                 │
 │  ├─ Can see all users' files and chats                 │
 │  ├─ Can configure models, settings, permissions        │
 │  └─ Can manage other user accounts                     │
 │                                                         │
-│  Regular Users (ropota.mihaela.andreea@gmail.com,...)  │
+│  Regular Users (user1@example.com,...)                 │
 │  ├─ Can only see own uploaded files                    │
 │  ├─ Can only see own chat history                      │
 │  ├─ Can access all workspace models (Thinker + Flash)  │

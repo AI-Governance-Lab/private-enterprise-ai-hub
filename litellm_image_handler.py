@@ -23,6 +23,7 @@ import re
 import sqlite3
 import time
 import uuid
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Iterator, Optional, Union
@@ -90,48 +91,45 @@ def _parse_data_uri(uri: str) -> Optional[tuple[str, str]]:
     return mime_part, b64_data.strip()
 
 
-def _resolve_webui_file_bytes(file_id: str) -> Optional[tuple[bytes, str, str]]:
-    """Look up an Open WebUI file by ID and return (bytes, mime_type, filename)."""
+def _resolve_webui_file_bytes(file_id: str, user_id: str) -> Optional[tuple[bytes, str, str]]:
+    """Return (bytes, mime_type, filename) for an Open WebUI file owned by `user_id` (admins: any file)."""
+    if not user_id or user_id == "system" or not os.path.exists(WEBUI_DB):
+        return None
     try:
-        if os.path.exists(WEBUI_DB):
-            conn = sqlite3.connect(WEBUI_DB, timeout=5.0)
-            try:
-                row = conn.execute(
-                    "SELECT path, filename, meta FROM file WHERE id = ?", (file_id,)
-                ).fetchone()
-                if row:
-                    path_str, filename, meta_json = row
-                    mime_type = None
-                    if meta_json:
-                        try:
-                            meta = json.loads(meta_json)
-                            mime_type = meta.get("content_type")
-                        except Exception:
-                            pass
-                    if path_str and os.path.exists(path_str):
-                        if not mime_type:
-                            mime_type = (
-                                mimetypes.guess_type(filename or path_str)[0]
-                                or "application/octet-stream"
-                            )
-                        return Path(path_str).read_bytes(), mime_type, filename or Path(path_str).name
-            finally:
-                conn.close()
+        conn = sqlite3.connect(WEBUI_DB, timeout=5.0)
+        try:
+            row = conn.execute(
+                "SELECT path, filename, meta, user_id FROM file WHERE id = ?", (file_id,)
+            ).fetchone()
+            if not row:
+                return None
+            path_str, filename, meta_json, owner_id = row
+            if owner_id != user_id:
+                role = conn.execute("SELECT role FROM user WHERE id = ?", (user_id,)).fetchone()
+                if not role or role[0] != "admin":
+                    return None
+        finally:
+            conn.close()
 
-        base = Path(UPLOADS_DIR)
-        if base.exists():
-            for p in base.glob(f"{file_id}*"):
-                if p.is_file():
-                    mime_type = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
-                    return p.read_bytes(), mime_type, p.name
+        if not path_str or not os.path.exists(path_str):
+            return None
+        mime_type = None
+        if meta_json:
+            try:
+                mime_type = json.loads(meta_json).get("content_type")
+            except Exception:
+                pass
+        if not mime_type:
+            mime_type = mimetypes.guess_type(filename or path_str)[0] or "application/octet-stream"
+        return Path(path_str).read_bytes(), mime_type, filename or Path(path_str).name
     except Exception:
-        pass
-    return None
+        return None
 
 def _build_generate_content_request(
     model: str,
     messages: list[dict[str, Any]],
     optional_params: Optional[dict[str, Any]] = None,
+    user_id: str = "system",
 ) -> dict[str, Any]:
     """
     Convert OpenAI-compatible `messages` into the Vertex AI `generateContent`
@@ -158,7 +156,7 @@ def _build_generate_content_request(
         if isinstance(content, str):
             text_val = content.strip()
             for fid in re.findall(r"/api/v1/files/([0-9a-fA-F\-]{36})", text_val):
-                resolved = _resolve_webui_file_bytes(fid)
+                resolved = _resolve_webui_file_bytes(fid, user_id)
                 if resolved:
                     raw_bytes, mime_type, _fname = resolved
                     parts.append({
@@ -193,7 +191,7 @@ def _build_generate_content_request(
                     else:
                         m_fid = re.search(r"/api/v1/files/([0-9a-fA-F\-]{36})", url)
                         if m_fid:
-                            resolved = _resolve_webui_file_bytes(m_fid.group(1))
+                            resolved = _resolve_webui_file_bytes(m_fid.group(1), user_id)
                             if resolved:
                                 raw_bytes, mime_type, _ = resolved
                                 parts.append({
@@ -522,11 +520,27 @@ def _raise_for_vertex_error(r: httpx.Response) -> None:
     raise httpx.HTTPStatusError(msg, request=r.request, response=r)
 
 
+def _header_user_id(headers: Any) -> str:
+    if isinstance(headers, Mapping):
+        for k, v in headers.items():
+            if str(k).lower() == "x-openwebui-user-id" and isinstance(v, str) and v.strip():
+                return v.strip()
+    return ""
+
+
 def _extract_user_id(
     optional_params: Optional[dict] = None,
     headers: Optional[dict] = None,
+    litellm_params: Optional[dict] = None,
 ) -> str:
-    """Resolve the Open WebUI user ID from LiteLLM optional_params or forwarded headers."""
+    """Resolve the Open WebUI user ID, preferring the X-OpenWebUI-User-Id header."""
+    # Open WebUI sets this header server-side; body fields can be overridden by
+    # chat users through custom params, so they are only a fallback.
+    meta = (litellm_params or {}).get("metadata")
+    for source in (headers, meta.get("headers") if isinstance(meta, Mapping) else None):
+        uid = _header_user_id(source)
+        if uid:
+            return uid
     opt = optional_params or {}
     for key in ("webui_user_id", "user"):
         val = opt.get(key)
@@ -538,10 +552,6 @@ def _extract_user_id(
             val = meta.get(key)
             if isinstance(val, str) and val.strip() and val.strip() != "system":
                 return val.strip()
-    if isinstance(headers, dict):
-        for k, v in headers.items():
-            if str(k).lower() == "x-openwebui-user-id" and isinstance(v, str) and v.strip():
-                return v.strip()
     return "system"
 
 
@@ -569,10 +579,11 @@ class GeminiImageHandler(CustomLLM):
         api_key: Optional[str],
         optional_params: Optional[dict],
         litellm_params: Optional[dict],
+        user_id: str = "system",
     ) -> tuple[dict[str, Any], str, dict[str, str], str]:
         opt = optional_params or {}
         lparams = litellm_params or {}
-        req_body = _build_generate_content_request(model, messages, opt)
+        req_body = _build_generate_content_request(model, messages, opt, user_id)
         url, headers = _build_generate_content_urls(
             _strip_provider_prefix(model), lparams, api_base=api_base, api_key=api_key
         )
@@ -624,9 +635,9 @@ class GeminiImageHandler(CustomLLM):
         timeout: Optional[Union[float, httpx.Timeout]] = None,
         client: Any = None,
     ) -> ModelResponse:
-        req_user_id = _extract_user_id(optional_params, headers)
+        req_user_id = _extract_user_id(optional_params, headers, litellm_params)
         req_body, url, req_headers, prompt_hint = self._prepare_call(
-            model, messages, api_base, api_key, optional_params, litellm_params
+            model, messages, api_base, api_key, optional_params, litellm_params, req_user_id
         )
         _merge_safe_upstream_headers(req_headers, headers)
 
@@ -660,9 +671,9 @@ class GeminiImageHandler(CustomLLM):
         timeout: Optional[Union[float, httpx.Timeout]] = None,
         client: Any = None,
     ) -> ModelResponse:
-        req_user_id = _extract_user_id(optional_params, headers)
+        req_user_id = _extract_user_id(optional_params, headers, litellm_params)
         req_body, url, req_headers, prompt_hint = self._prepare_call(
-            model, messages, api_base, api_key, optional_params, litellm_params
+            model, messages, api_base, api_key, optional_params, litellm_params, req_user_id
         )
         _merge_safe_upstream_headers(req_headers, headers)
 

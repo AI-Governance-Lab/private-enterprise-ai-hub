@@ -97,6 +97,25 @@ def _resolve_local_path(f: dict) -> Optional[Path]:
     return None
 
 
+def _owned_file_path(file_id: str, user_id: str, is_admin: bool) -> Optional[Path]:
+    """Disk path of a file referenced by ID, only if the caller owns it (admins: any file)."""
+    if not file_id or not os.path.exists(WEBUI_DB):
+        return None
+    try:
+        conn = sqlite3.connect(WEBUI_DB, timeout=5.0)
+        try:
+            row = conn.execute("SELECT path, user_id FROM file WHERE id = ?", (file_id,)).fetchone()
+        finally:
+            conn.close()
+    except Exception:
+        return None
+    if not row or not row[0] or not os.path.exists(row[0]):
+        return None
+    if not is_admin and row[1] != user_id:
+        return None
+    return Path(row[0])
+
+
 def _modality_from_filename_or_mime(filename: str, mime_type: str = "") -> str:
     lower = (filename or "").lower()
     m = (mime_type or "").lower()
@@ -135,6 +154,8 @@ def _collect_media_inputs(
     __files__: Optional[list[dict]] = None,
     __messages__: Optional[list[dict]] = None,
     source_video_id: str = "",
+    user_id: str = "system",
+    is_admin: bool = False,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Collect attached pictures, short videos, and audio clips."""
     media_items: list[dict[str, Any]] = []
@@ -160,18 +181,12 @@ def _collect_media_inputs(
 
     clean_vid = (source_video_id or "").strip()
     if clean_vid:
-        p = _resolve_local_path({"id": clean_vid, "name": f"{clean_vid}.mp4"})
-        if not p and os.path.exists(STUDIO_CATALOG_PATH):
-            try:
-                catalog = json.loads(Path(STUDIO_CATALOG_PATH).read_text(encoding="utf-8"))
-                for entry in catalog:
-                    if entry.get("file_id") == clean_vid or entry.get("interaction_id") == clean_vid:
-                        ep = entry.get("path")
-                        if ep and os.path.exists(ep):
-                            p = Path(ep)
-                            break
-            except Exception:
-                pass
+        p = _owned_file_path(clean_vid, user_id, is_admin)
+        if not p:
+            for entry in _load_studio_catalog():
+                if entry.get("interaction_id") == clean_vid:
+                    p = _owned_file_path(str(entry.get("file_id") or ""), user_id, is_admin)
+                    break
         if p and p.exists():
             _add_bytes(p.read_bytes(), p.name, _guess_mime(p.name, "video/mp4"))
 
@@ -208,7 +223,7 @@ def _collect_media_inputs(
                             pass
         elif isinstance(content, str):
             for fid in re.findall(r"/api/v1/files/([0-9a-fA-F\-]{36})", content):
-                p = _resolve_local_path({"id": fid})
+                p = _owned_file_path(fid, user_id, is_admin)
                 if p and p.exists():
                     _add_bytes(p.read_bytes(), p.name, _guess_mime(p.name))
 
@@ -252,23 +267,6 @@ async def _emit_studio_video(event_emitter: Any, video_info: dict[str, Any]) -> 
                 "data": {"path": f"/api/v1/files/{file_id}/content"},
             }
         )
-    except Exception:
-        pass
-
-
-def _claim_files_for_user(file_ids: list[str], user_id: str) -> None:
-    """Ensure generated Open WebUI file records belong to the requesting user."""
-    if not file_ids or not user_id or user_id == "system" or not os.path.exists(WEBUI_DB):
-        return
-    try:
-        conn = sqlite3.connect(WEBUI_DB, timeout=5.0)
-        try:
-            for fid in set(file_ids):
-                if fid:
-                    conn.execute("UPDATE file SET user_id = ? WHERE id = ?", (user_id, fid))
-            conn.commit()
-        finally:
-            conn.close()
     except Exception:
         pass
 
@@ -376,6 +374,7 @@ class Tools:
         :param duration_seconds: Target video duration in seconds (usually 10, 15, 30).
         """
         user_id = _get_user_id(__user__)
+        is_admin = (__user__ or {}).get("role") == "admin"
         if __event_emitter__:
             await __event_emitter__(
                 {
@@ -388,7 +387,7 @@ class Tools:
             )
 
         media_items, media_descs = _collect_media_inputs(
-            __files__=__files__, __messages__=__messages__
+            __files__=__files__, __messages__=__messages__, user_id=user_id, is_admin=is_admin
         )
 
         full_prompt_parts = [prompt.strip()]
@@ -426,6 +425,8 @@ class Tools:
                     headers={
                         "Authorization": f"Bearer {LITELLM_API_KEY}",
                         "Content-Type": "application/json",
+                        # The LiteLLM handler records generated files under this owner.
+                        "X-OpenWebUI-User-Id": user_id,
                     },
                     json=req_payload,
                 )
@@ -460,11 +461,10 @@ class Tools:
         )
         after_catalog = _load_studio_catalog()
         new_videos = [
-            v for v in after_catalog if v.get("file_id") not in before_ids
+            v
+            for v in after_catalog
+            if v.get("file_id") not in before_ids and v.get("user_id") == user_id
         ]
-        claimed_ids = [str(v.get("file_id")) for v in new_videos if v.get("file_id")]
-        claimed_ids.extend(re.findall(r"/api/v1/files/([0-9a-fA-F\-]{36})", assistant_content))
-        _claim_files_for_user(claimed_ids, user_id)
 
         for v in new_videos:
             await _emit_studio_video(__event_emitter__, v)
@@ -516,19 +516,17 @@ class Tools:
         is_admin = (__user__ or {}).get("role") == "admin"
         catalog = _load_studio_catalog()
         target_vid = (source_video_id or "").strip()
-        if not target_vid and catalog:
-            user_videos = (
-                catalog
-                if is_admin or user_id == "system"
-                else [v for v in catalog if v.get("user_id") == user_id]
-            )
-            chosen_pool = user_videos or catalog
-            target_vid = chosen_pool[0].get("file_id", "")
+        if not target_vid:
+            own_videos = [v for v in catalog if is_admin or v.get("user_id") == user_id]
+            if own_videos:
+                target_vid = own_videos[0].get("file_id", "")
 
         media_items, media_descs = _collect_media_inputs(
             __files__=__files__,
             __messages__=__messages__,
             source_video_id=target_vid,
+            user_id=user_id,
+            is_admin=is_admin,
         )
 
         remix_prompt = f"Remix / Extend Studio Video: {instructions.strip()}"
@@ -571,6 +569,8 @@ class Tools:
                     headers={
                         "Authorization": f"Bearer {LITELLM_API_KEY}",
                         "Content-Type": "application/json",
+                        # The LiteLLM handler records generated files under this owner.
+                        "X-OpenWebUI-User-Id": user_id,
                     },
                     json=req_payload,
                 )
@@ -605,11 +605,10 @@ class Tools:
         )
         after_catalog = _load_studio_catalog()
         new_videos = [
-            v for v in after_catalog if v.get("file_id") not in before_ids
+            v
+            for v in after_catalog
+            if v.get("file_id") not in before_ids and v.get("user_id") == user_id
         ]
-        claimed_ids = [str(v.get("file_id")) for v in new_videos if v.get("file_id")]
-        claimed_ids.extend(re.findall(r"/api/v1/files/([0-9a-fA-F\-]{36})", assistant_content))
-        _claim_files_for_user(claimed_ids, user_id)
 
         for v in new_videos:
             await _emit_studio_video(__event_emitter__, v)
@@ -644,7 +643,7 @@ class Tools:
         user_id = _get_user_id(__user__)
         is_admin = (__user__ or {}).get("role") == "admin"
         entries = _load_studio_catalog()
-        if not is_admin and user_id != "system":
+        if not is_admin:
             entries = [e for e in entries if e.get("user_id") == user_id]
         q = (search_query or "").strip().lower()
         if q:

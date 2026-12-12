@@ -155,10 +155,12 @@ fi
 
 echo "Starting LiteLLM (Vertex AI & Mistral Proxy) on ${LITELLM_BIND_IP}:${LITELLM_PORT}..."
 docker rm -f litellm 2>/dev/null || true
+# The image defaults to UID 65532, but the handlers must write uploads and webui.db (root-owned, shared with Open WebUI).
 docker run -d \
     --name litellm \
     --network "$DOCKER_NETWORK" \
     --restart unless-stopped \
+    --user "${LITELLM_USER:-0:0}" \
     -p "${LITELLM_BIND_IP}:${LITELLM_PORT}:4000" \
     -v $(pwd)/litellm_config.yaml:/app/config.yaml:ro \
     -v $(pwd)/litellm_omni_handler.py:/app/litellm_omni_handler.py:ro \
